@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>JSON Beautifier & Minifier</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <style>
+    :root {
+      --bg: #f5f6fa;
+      --card: white;
+      --text: #333;
+      --primary: #1c64ec;
+      --success: #16a34a;
+      --warning: #f97316;
+    }
+
+    body.dark {
+      --bg: #1e1e1e;
+      --card: #2a2a2a;
+      --text: #e5e7eb;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Roboto, Arial;
+      background: var(--bg);
+      color: var(--text);
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    header {
+      background: linear-gradient(135deg, #4e9af1, #1c64ec);
+      padding: 25px;
+      text-align: center;
+      color: white;
+      font-size: 26px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      position: relative;
+    }
+
+    .dark-toggle {
+      position: absolute;
+      right: 20px;
+      top: 20px;
+      cursor: pointer;
+      background: white;
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-size: 14px;
+      color: #333;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    .dark .dark-toggle {
+      background: #333;
+      color: #eee;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 30px auto;
+      padding: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 25px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      margin-bottom: 30px;
+      transition: background 0.3s ease;
+    }
+
+    textarea {
+      width: 100%;
+      height: 260px;
+      padding: 15px;
+      margin-top: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 15px;
+      resize: vertical;
+      outline: none;
+      font-family: Consolas, monospace;
+      background: var(--bg);
+      color: var(--text);
+      transition: 0.2s;
+    }
+
+    textarea:focus {
+      border-color: #4e9af1;
+      box-shadow: 0 0 6px rgba(78,154,241,0.4);
+    }
+
+    button {
+      padding: 12px 20px;
+      font-size: 15px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.2s;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { opacity: 0.9; }
+
+    .btn-success { background: var(--success); color: white; }
+    .btn-success:hover { opacity: 0.9; }
+
+    .btn-warning { background: var(--warning); color: white; }
+    .btn-warning:hover { opacity: 0.9; }
+
+    .btn-upload { background: #555; color: white; }
+    .btn-upload:hover { opacity: 0.9; }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+  </style>
+</head>
+<body>
+
+<header>
+  JSON Beautifier & Minifier
+  <div class="dark-toggle" onclick="toggleDarkMode()">🌙 Dark Mode</div>
+</header>
+
+<div class="container">
+
+  <div class="card">
+    <h2>Input JSON</h2>
+    <textarea id="input" placeholder="Paste your JSON here..."></textarea>
+
+    <div class="btn-group" style="margin-top:15px;">
+      <label for="fileUpload" class="btn-upload">📂 Upload JSON</label>
+      <input type="file" id="fileUpload" accept=".json" onchange="uploadFile(event)">
+    </div>
+  </div>
+
+  <div class="btn-group">
+    <button class="btn-primary" onclick="beautify()">✨ Beautify</button>
+    <button class="btn-success" onclick="minify()">🗜 Minify</button>
+    <button class="btn-warning" onclick="copyOutput()">📋 Copy Output</button>
+    <button class="btn-primary" onclick="downloadJSON()">⬇ Download Output</button>
+  </div>
+
+  <div class="card">
+    <h2>Output</h2>
+    <textarea id="output" placeholder="Your formatted JSON will appear here..."></textarea>
+  </div>
+
+</div>
+
+<script>
+/* ---------- DARK MODE ---------- */
+function toggleDarkMode() {
+  document.body.classList.toggle("dark");
+  localStorage.setItem("darkMode", document.body.classList.contains("dark"));
+}
+
+if (localStorage.getItem("darkMode") === "true") {
+  document.body.classList.add("dark");
+}
+
+/* ---------- LOAD PREVIOUS INPUT ---------- */
+window.onload = () => {
+  const saved = localStorage.getItem("jsonInput");
+  if (saved) document.getElementById("input").value = saved;
+};
+
+/* ---------- BEAUTIFY ---------- */
+function beautify() {
+  try {
+    const input = document.getElementById("input").value.trim();
+    localStorage.setItem("jsonInput", input);
+    const parsed = JSON.parse(input);
+    document.getElementById("output").value = JSON.stringify(parsed, null, 2);
+  } catch {
+    alert("❌ Invalid JSON. Please check your input.");
+  }
+}
+
+/* ---------- MINIFY ---------- */
+function minify() {
+  try {
+    const input = document.getElementById("input").value.trim();
+    localStorage.setItem("jsonInput", input);
+    const parsed = JSON.parse(input);
+    document.getElementById("output").value = JSON.stringify(parsed);
+  } catch {
+    alert("❌ Invalid JSON.");
+  }
+}
+
+/* ---------- COPY OUTPUT ---------- */
+function copyOutput() {
+  const text = document.getElementById("output").value;
+  if (!text) return alert("Nothing to copy!");
+  navigator.clipboard.writeText(text);
+  alert("✔ Output copied!");
+}
+
+/* ---------- FILE UPLOAD ---------- */
+function uploadFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    document.getElementById("input").value = e.target.result;
+    localStorage.setItem("jsonInput", e.target.result);
+  };
+  reader.readAsText(file);
+}
+
+/* ---------- DOWNLOAD JSON ---------- */
+function downloadJSON() {
+  const content = document.getElementById("output").value;
+  if (!content) return alert("Nothing to download!");
+
+  const blob = new Blob([content], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "output.json";
+  a.click();
+
+  URL.revokeObjectURL(url);
+}
+</script>
+
+</body>
+</html>
